@@ -72,7 +72,7 @@ def random_sample(xyz, rgb, number):
     return xyz[idx], rgb[idx]
 
 
-def gen_gaussians_vis_dir(base_path, xyz, p_rgb, p_o, p_sxyz, p_q, p_sh, iteration=7000):
+def gen_gaussians_vis_dir(gs_ply_path, xyz, p_rgb, p_o, p_sxyz, p_q, p_sh, iteration=7000):
     one_line = np.full((p_sxyz.shape[0], 1), 1e-10)
     one_line = np.log(one_line)
     p_sxyz = np.concatenate((p_sxyz, one_line), axis=1)
@@ -101,9 +101,9 @@ def gen_gaussians_vis_dir(base_path, xyz, p_rgb, p_o, p_sxyz, p_q, p_sh, iterati
     elements[:] = list(map(tuple, attributes))
     el = PlyElement.describe(elements, "vertex")
 
-    res_path = Path(base_path) / "point_cloud" / f"iteration_{iteration}"
-    res_path.mkdir(parents=True, exist_ok=True)
-    PlyData([el]).write(res_path / "point_cloud.ply")
+    # res_path = Path(base_path) / "point_cloud" / f"iteration_{iteration}"
+    # res_path.mkdir(parents=True, exist_ok=True)
+    PlyData([el]).write(gs_ply_path)
 
 
 def prepare_point_cloud(ply_path, point_number):
@@ -118,7 +118,7 @@ def main():
     parser = argparse.ArgumentParser(description="Render a single PLY into the saved gaussian scene format.")
     parser.add_argument("--ply", required=True, help="Path to the input point cloud (.ply) to convert.")
     parser.add_argument("--weight-path", required=True, help="Path to the trained GauPCRender weights (.pkl).")
-    parser.add_argument("--output-root", default="rendered_gaussians", help="Directory where the gaussian files will be stored.")
+    parser.add_argument("--output-ply-path", default="rendered_gaussians", help="Directory where the gaussian files will be stored.")
     parser.add_argument("--point-number", type=int, default=20000, help="Number of points to sample from the input.")
     parser.add_argument("--split-number", type=int, default=4, help="Number of gaussian splits per point.")
     parser.add_argument("--sh", type=int, default=2, help="SH degree used during training.")
@@ -156,7 +156,7 @@ def main():
     cmd_args.scene_cate = False
     cmd_args.point_number = args.point_number
     cmd_args.batch_size = 1
-    cmd_args.save_path = args.output_root
+    cmd_args.save_path = args.output_ply_path
     cmd_args.image_number = args.image_number
     cmd_args.cate = "custom"
     cmd_args.ignore_missing = False
@@ -182,17 +182,17 @@ def main():
             out_tensors.append(np.zeros((xyz.shape[0], 0), dtype=np.float32))
         else:
             out_tensors.append(tensor.squeeze(0).cpu().numpy())
-    base_out = Path(args.output_root) / scene_name / "gs"
-    base_out.mkdir(parents=True, exist_ok=True)
+    base_out = Path(args.output_ply_path) 
+    # base_out.mkdir(parents=True, exist_ok=True)
 
-    if not args.skip_npy:
-        numpy_path = base_out / f"{scene_name}_gaussians.npy"
-        np.save(numpy_path, {
-            "input": [xyz, rgb, normal],
-            "output": out_tensors,
-        }, allow_pickle=True)
+    # if not args.skip_npy:
+    #     numpy_path = base_out / f"{scene_name}_gaussians.npy"
+    #     np.save(numpy_path, {
+    #         "input": [xyz, rgb, normal],
+    #         "output": out_tensors,
+    #     }, allow_pickle=True)
 
-    gen_gaussians_vis_dir(base_out / "ply", *out_tensors)
+    gen_gaussians_vis_dir(base_out, *out_tensors)
     logging.info("Gaussian scene written to %s", base_out)
 
 

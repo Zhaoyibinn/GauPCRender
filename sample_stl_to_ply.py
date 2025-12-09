@@ -38,7 +38,7 @@ def parse_args():
     parser.add_argument("--mesh", required=True, help="Input STL mesh path.")
     parser.add_argument("--output", required=True, help="Output PLY path.")
     parser.add_argument("--points", type=int, default=100_000, help="Number of points to sample.")
-    parser.add_argument("--color", nargs=3, type=float, default=[1.0, 1.0, 1.0], help="RGB color (0-1) when mesh has no colors.")
+    parser.add_argument("--color", nargs=3, type=float, default=[0.5, 0.5, 0.5], help="RGB color (0-1) when mesh has no colors.")
     args = parser.parse_args()
     args.color = np.array(args.color, dtype=np.float32)
     args.mesh = Path(args.mesh)
